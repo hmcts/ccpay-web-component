@@ -158,8 +158,8 @@
   margin-bottom: 1em;
 }
 
-.govuk-button--secondary {
-  margin-bottom: 0; /* Remove extra margin */
+.refund-status-history-header .govuk-button--secondary {
+  margin-bottom: 0;
 }
 
 .govuk-heading-custom{
