@@ -222,7 +222,7 @@ td {
 text-align: right;
 }
 
-.govuk-table__cell:last-child {
+.govuk-table__cell:last-child:not([colspan]) {
     text-align: right;
 }
 

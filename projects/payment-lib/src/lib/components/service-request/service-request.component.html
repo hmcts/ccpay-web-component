@@ -66,7 +66,7 @@
           </tbody>
           <tbody class="govuk-table__body" *ngFor="let order of orderDetail;">
             <tr class="govuk-table__row" *ngIf="order.fees?.length === 0" >
-              <td class="govuk-table__cell alignleft" colspan="7">{{ "No fees recorded" | rpxTranslate }}</td>
+              <td class="govuk-table__cell" colspan="7">{{ "No fees recorded" | rpxTranslate }}</td>
             </tr>
           </tbody>
         </table>

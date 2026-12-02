@@ -84,7 +84,9 @@ table th {
   width: 50%;
 }
 
-.disable-link {
+.disable-link,
+.disable-link:link,
+.disable-link:visited {
   cursor: default;
   pointer-events: none;
   color: #8e8c8c;

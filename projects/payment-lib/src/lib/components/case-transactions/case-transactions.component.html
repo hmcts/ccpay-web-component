@@ -92,7 +92,7 @@
                   </tbody>
                   <tbody class="govuk-table__body" *ngIf="paymentGroups?.length === 0">
                     <tr class="govuk-table__row" >
-                      <td class="govuk-table__cell alignleft" colspan="7">No fees recorded</td>
+                      <td class="govuk-table__cell" colspan="7">No fees recorded</td>
                     </tr>
                   </tbody>
                 </table>
@@ -137,7 +137,7 @@
                         </tr>
                     </tbody>
                     <tbody class="govuk-table__body" *ngIf="allPayments?.length === 0">
-                      <td class="govuk-table__cell alignleft" colspan="7">No payments recorded</td>
+                      <td class="govuk-table__cell" colspan="7">No payments recorded</td>
                     </tbody>
                   </table>
 
@@ -163,7 +163,7 @@
                         </tr>
                     </tbody>
                     <tbody class="govuk-table__body" *ngIf="remissions?.length === 0">
-                      <td class="govuk-table__cell alignleft" colspan="5">No remissions recorded</td>
+                      <td class="govuk-table__cell" colspan="5">No remissions recorded</td>
                     </tbody>
                   </table>
             </div>
@@ -230,7 +230,7 @@
               </thead>
               <tbody class="govuk-table__body">
               <tr class="govuk-table__row">
-                <td class="govuk-table__cell alignleft" colspan="6">No fees recorded</td>
+                <td class="govuk-table__cell" colspan="6">No fees recorded</td>
               </tr>
               </tbody>
             </table>
@@ -278,7 +278,7 @@
             </tr>
             </tbody>
             <tbody class="govuk-table__body" *ngIf="paymentGroup.fees.length==0">
-            <td class="govuk-table__cell alignleft" colspan="6">No payments recorded</td>
+            <td class="govuk-table__cell" colspan="6">No payments recorded</td>
             </tbody>
           </table>
         </div>
@@ -318,7 +318,7 @@
                         </tr>
                     </tbody>
                     <tbody class="govuk-table__body" *ngIf="paymentGroup.payments?.length === 0">
-                      <td class="govuk-table__cell alignleft" colspan="6">No payments recorded</td>
+                      <td class="govuk-table__cell" colspan="6">No payments recorded</td>
                     </tbody>
                   </table>
 
@@ -344,7 +344,7 @@
                         </tr>
                     </tbody>
                     <tbody class="govuk-table__body" *ngIf="paymentGroup.remissions?.length === 0">
-                      <td class="govuk-table__cell alignleft" colspan="5">No remissions recorded</td>
+                      <td class="govuk-table__cell" colspan="5">No remissions recorded</td>
                     </tbody>
                   </table>
             </div>
@@ -553,7 +553,7 @@
                     </tr>
                   </tbody>
                   <tbody class="govuk-table__body alignleft" *ngIf="orderLevelFees?.length === 0">
-                    <td class="govuk-table__cell alignleft" colspan="6">{{ "No service requests on this case." | rpxTranslate }}</td>
+                    <td class="govuk-table__cell" colspan="6">{{ "No service requests on this case." | rpxTranslate }}</td>
                   </tbody>
               </table>
             </ng-container>
@@ -609,7 +609,7 @@
                   </tbody>
 
                   <tbody class="govuk-table__body" *ngIf="allPayments?.length === 0 && unprocessedRecordCount <= 0">
-                    <td class="govuk-table__cell alignleft" colspan="6">{{ "No payments recorded" | rpxTranslate }}</td>
+                    <td class="govuk-table__cell" colspan="6">{{ "No payments recorded" | rpxTranslate }}</td>
                   </tbody>
                 </table>
 
@@ -665,7 +665,7 @@
               </tbody>
               <tbody class="govuk-table__body" *ngIf="orderLevelFees?.length === 0 && serviceRequestValue === 'false'">
                 <tr class="govuk-table__row" >
-                  <td class="govuk-table__cell alignleft" colspan="7">{{ "No service requests on this case." | rpxTranslate }}</td>
+                  <td class="govuk-table__cell" colspan="7">{{ "No service requests on this case." | rpxTranslate }}</td>
                 </tr>
               </tbody>
           </table>
@@ -705,7 +705,7 @@
               </tbody>
 
               <tbody class="govuk-table__body" *ngIf="allPayments?.length === 0">
-                <td class="govuk-table__cell alignleft" colspan="6">{{ "No payments recorded" | rpxTranslate }}</td>
+                <td class="govuk-table__cell" colspan="6">{{ "No payments recorded" | rpxTranslate }}</td>
               </tbody>
               </table>
               <ccpay-app-unprocessed-payments class="govuk-table"
