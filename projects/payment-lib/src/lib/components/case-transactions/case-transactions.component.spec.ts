@@ -107,8 +107,8 @@ describe('CaseTransactionsComponent', () => {
         fees: [{ calculated_amount: 100, date_created: new Date() }]
       }
     ];
-    component.updateEligibleNonCancelledServiceRequest();
-    expect(component.hasEligibleNonCancelledServiceRequest).toBe(true);
+    component.canUpdateServiceRequest();
+    expect(component.hasActiveServiceRequest).toBe(true);
   });
   it('does not find an eligible request when all service requests are cancelled', () => {
     component.isTurnOff = false;
@@ -118,16 +118,16 @@ describe('CaseTransactionsComponent', () => {
         fees: [{ calculated_amount: 100, date_created: new Date() }]
       }
     ];
-    component.updateEligibleNonCancelledServiceRequest();
-    expect(component.hasEligibleNonCancelledServiceRequest).toBe(false);
+    component.canUpdateServiceRequest();
+    expect(component.hasActiveServiceRequest).toBe(false);
   });
   it('does not find an eligible request when a non-cancelled request has no fees', () => {
     component.isTurnOff = false;
     component.paymentGroups = [
       { service_request_status: 'Not paid', fees: [] }
     ];
-    component.updateEligibleNonCancelledServiceRequest();
-    expect(component.hasEligibleNonCancelledServiceRequest).toBe(false);
+    component.canUpdateServiceRequest();
+    expect(component.hasActiveServiceRequest).toBe(false);
   });
   it('finds an eligible request in turn-off mode when its outstanding amount is positive', () => {
     component.isTurnOff = true;
@@ -139,8 +139,8 @@ describe('CaseTransactionsComponent', () => {
         remissions: []
       }
     ];
-    component.updateEligibleNonCancelledServiceRequest();
-    expect(component.hasEligibleNonCancelledServiceRequest).toBe(true);
+    component.canUpdateServiceRequest();
+    expect(component.hasActiveServiceRequest).toBe(true);
   });
 });
 function paymentGroupWithTwoFees(): any {

@@ -34,7 +34,7 @@
                   <tr class="totalpayments govuk-table__row">
                     <td class="govuk-table__cell summary-table-font">{{ totalPayments | currency :'GBP':'symbol':'1.2-2' }}</td>
                     <td class="govuk-table__cell summary-table-font">{{ totalRemissions | currency :'GBP':'symbol':'1.2-2' }}</td>
-                    <td class="govuk-table__cell summary-table-font">{{ clAmountDue | currency :'GBP':'symbol':'1.2-2'}}</td>
+                    <td class="govuk-table__cell summary-table-font">{{ totalCaseAmountDue | currency :'GBP':'symbol':'1.2-2'}}</td>
                     <td class="govuk-table__cell case-transaction__color summary-table-font" *ngIf="isBulkScanEnable">{{unprocessedRecordCount}}</td>
                   </tr>
                 </tbody>
@@ -376,7 +376,7 @@
         [DCN_NUMBER]="dcnNumber"
         [ISBSENABLE]="isBulkScanEnable"
         [CASETYPE]="caseType"
-        [HAS_ELIGIBLE_NON_CANCELLED_SR]="hasEligibleNonCancelledServiceRequest"
+        [HAS_ACTIVE_SERVICE_REQUEST]="canUpdateServiceRequest"
         (selectedUnprocessedFeeEvent) = "selectedUnprocessedFeeEvent($event)"
         (setBspaymentdcn) = "setBspaymentdcn($event)"
         (setViewName) = "setViewName($event)"
@@ -410,7 +410,7 @@
         [DCN_NUMBER]="dcnNumber"
         [ISBSENABLE]="isBulkScanEnable"
         [CASETYPE]="caseType"
-        [HAS_ELIGIBLE_NON_CANCELLED_SR]="hasEligibleNonCancelledServiceRequest"
+        [HAS_ACTIVE_SERVICE_REQUEST]="canUpdateServiceRequest"
         (selectedUnprocessedFeeEvent) = "selectedUnprocessedFeeEvent($event)"
         (setBspaymentdcn) = "setBspaymentdcn($event)"
         (setViewName) = "setViewName($event)"
@@ -464,7 +464,7 @@
             [DCN_NUMBER]="dcnNumber"
             [ISBSENABLE]="isBulkScanEnable"
             [CASETYPE]="caseType"
-            [HAS_ELIGIBLE_NON_CANCELLED_SR]="hasEligibleNonCancelledServiceRequest"
+            [HAS_ACTIVE_SERVICE_REQUEST]="canUpdateServiceRequest"
             (getUnprocessedFeeCount) = "getUnprocessedFeeCount($event)"
             (selectedUnprocessedFeeEvent) = "selectedUnprocessedFeeEvent($event)"
             (setBspaymentdcn) = "setBspaymentdcn($event)"
@@ -505,7 +505,7 @@
                     <td class="govuk-table__cell case-transaction__color summary-table-font" *ngIf="isBulkScanEnable">{{unprocessedRecordCount}}</td>
 
                     <td class="govuk-table__cell summary-table-font">{{ totalRemissions | currency :'GBP':'symbol':'1.2-2' }}</td>
-                    <td class="govuk-table__cell summary-table-font">{{ clAmountDue | currency :'GBP':'symbol':'1.2-2'}}</td>
+                    <td class="govuk-table__cell summary-table-font">{{ totalCaseAmountDue | currency :'GBP':'symbol':'1.2-2'}}</td>
                     <td class="govuk-table__cell summary-table-font">{{ overPaymentAmount | currency :'GBP':'symbol':'1.2-2'}}</td>
 
                      </tr>
@@ -587,7 +587,7 @@
               [DCN_NUMBER]="dcnNumber"
               [ISBSENABLE]="isBulkScanEnable"
               [CASETYPE]="caseType"
-              [HAS_ELIGIBLE_NON_CANCELLED_SR]="hasEligibleNonCancelledServiceRequest"
+              [HAS_ACTIVE_SERVICE_REQUEST]="canUpdateServiceRequest"
               (selectedUnprocessedFeeEvent) = "selectedUnprocessedFeeEvent($event)"
               (setBspaymentdcn) = "setBspaymentdcn($event)"
               (setViewName) = "setViewName($event)"
@@ -661,7 +661,7 @@
                   </td>
                   <td *ngIf="cpoDetails === null || cpoDetails.length === 0" class="govuk-table__cell whitespace-inherit"></td>
                   <td class="govuk-table__cell whitespace-inherit">{{orderRef.orderRefId}}</td>
-                  <td class="govuk-table__cell of-visible"> <a href="javascript:void(0)" (click)="loadPBAAccountPage(orderRef)" *ngIf="serviceRequestValue !== 'false' && check4AllowedRoles2AccessPBApayment() && (orderRef.orderStatus === 'Not paid' || orderRef.orderStatus !== 'Cancelled')"> {{ "Pay now" | rpxTranslate }}</a></td>
+                  <td class="govuk-table__cell of-visible"> <a href="javascript:void(0)" (click)="loadPBAAccountPage(orderRef)" *ngIf="serviceRequestValue !== 'false' && check4AllowedRoles2AccessPBApayment() && (orderRef.orderStatus === 'Not paid' && orderRef.orderStatus !== 'Cancelled')"> {{ "Pay now" | rpxTranslate }}</a></td>
                   <td class="govuk-table__cell">
                       <a href="javascript:void(0)" (click)="goToOrderViewDetailSection(orderRef)">{{ "Review" | rpxTranslate }}</a>
                 </td>
@@ -728,7 +728,7 @@
             [DCN_NUMBER]="dcnNumber"
             [ISBSENABLE]="isBulkScanEnable"
             [CASETYPE]="caseType"
-            [HAS_ELIGIBLE_NON_CANCELLED_SR]="hasEligibleNonCancelledServiceRequest"
+            [HAS_ACTIVE_SERVICE_REQUEST]="canUpdateServiceRequest"
             (selectedUnprocessedFeeEvent) = "selectedUnprocessedFeeEvent($event)"
             (setBspaymentdcn) = "setBspaymentdcn($event)"
             (setViewName) = "setViewName($event)"

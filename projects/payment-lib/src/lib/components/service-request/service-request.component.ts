@@ -98,7 +98,7 @@ export class ServiceRequestComponent implements OnInit {
   isRemissionsMatch: boolean;
   isRemoveBtnDisabled: boolean = false;
   feeId: IFee;
-  clAmountDue: number = 0;
+  totalCaseAmountDue: number = 0;
   unprocessedRecordCount: number;
   isFeeRecordsExist: boolean = false;
   isGrpOutstandingAmtPositive: boolean = false;

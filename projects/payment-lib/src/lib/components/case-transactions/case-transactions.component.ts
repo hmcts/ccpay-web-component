@@ -63,7 +63,7 @@ export class CaseTransactionsComponent implements OnInit {
   selectedOption: string;
   dcnNumber: string;
   paymentRef: string;
-  hasEligibleNonCancelledServiceRequest: boolean = false;
+  hasActiveServiceRequest: boolean = false;
   isTurnOff: boolean;
   isRefundRemission: boolean = true;
   isStrategicFixEnable: boolean;
@@ -78,7 +78,7 @@ export class CaseTransactionsComponent implements OnInit {
   viewStatus = 'main';
   isRemoveBtnDisabled: boolean = false;
   feeId: IFee;
-  clAmountDue: number = 0;
+  totalCaseAmountDue: number = 0;
   overPaymentAmount: number = 0;
   unprocessedRecordCount: number;
   isFeeRecordsExist: boolean = false;
@@ -506,11 +506,22 @@ export class CaseTransactionsComponent implements OnInit {
           // new feature Apportionment toggle changes
           if (!this.isTurnOff) {
             if (fee.date_created) {
-              let a = fee.amount_due === undefined;
-              let b = fee.amount_due <= 0;
-              this.clAmountDue = a ? this.addCurrency(this.clAmountDue, fee.net_amount) : b ? this.clAmountDue : this.addCurrency(this.clAmountDue, fee.amount_due);
-              if(paymentGroup.service_request_status =='Cancelled'){
-                this.clAmountDue = 0;}
+              const amountDueIsUndefined = fee.amount_due === undefined;
+              const amountDueIsNotPositive = fee.amount_due <= 0;
+
+              if (paymentGroup.service_request_status !== 'Cancelled') {
+                if (amountDueIsUndefined) {
+                  this.totalCaseAmountDue = this.addCurrency(
+                    this.totalCaseAmountDue,
+                    fee.net_amount
+                  );
+                } else if (!amountDueIsNotPositive) {
+                  this.totalCaseAmountDue = this.addCurrency(
+                    this.totalCaseAmountDue,
+                    fee.amount_due
+                  );
+                }
+              }
             }
             fee['payment_group_reference'] = paymentGroup['payment_group_reference'];
             this.fees.push(fee);
@@ -624,7 +635,7 @@ export class CaseTransactionsComponent implements OnInit {
     if (this.isThereRemissions()) {
       let newValue = this.totalPayments - (this.orderFeesTotal - this.totalRemissions);
       if (newValue <= 0) {
-        this.clAmountDue = Math.abs(newValue);
+        this.totalCaseAmountDue = Math.abs(newValue);
       }
     }
   }
@@ -632,7 +643,7 @@ export class CaseTransactionsComponent implements OnInit {
   validateAmountDueTo() {
     // if there is an overPayment there is not need to add due to amount.
     if (this.overPaymentAmount > 0) {
-      this.clAmountDue = 0;
+      this.totalCaseAmountDue = 0;
     }
   }
 
@@ -664,7 +675,7 @@ export class CaseTransactionsComponent implements OnInit {
   }
 
   calculateRefundAmount() {
-    this.updateEligibleNonCancelledServiceRequest();
+    this.canUpdateServiceRequest();
 
     if (!this.isTurnOff) {
 
@@ -1051,8 +1062,8 @@ export class CaseTransactionsComponent implements OnInit {
     return Math.round(Number(amount) * 100);
   }
 
-  updateEligibleNonCancelledServiceRequest(): void {
-    this.hasEligibleNonCancelledServiceRequest = this.paymentGroups.some(paymentGroup => {
+  canUpdateServiceRequest(): void {
+    this.hasActiveServiceRequest = this.paymentGroups.some(paymentGroup => {
       if (paymentGroup.service_request_status === 'Cancelled' || !paymentGroup.fees?.length) {
         return false;
       }
