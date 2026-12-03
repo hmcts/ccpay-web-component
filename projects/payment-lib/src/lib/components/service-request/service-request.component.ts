@@ -150,7 +150,7 @@ export class ServiceRequestComponent implements OnInit {
     if (this.viewStatus === undefined) {
       this.viewStatus = this.paymentLibComponent.viewName;
     }
-    if (this.paymentLibComponent.isFromServiceRequestPage) {
+    if (this.paymentLibComponent.isFromServiceRequestPage && this.paymentLibComponent.isFromPaymentDetailPage) {
       this.OrderslistService.getorderRefs().subscribe((data) => this.orderRef = data);
       this.OrderslistService.getorderCCDEvents().subscribe((data) => this.orderCCDEvent = data);
       this.OrderslistService.getorderCreateds().subscribe((data) => this.orderCreated = data);
@@ -366,8 +366,6 @@ export class ServiceRequestComponent implements OnInit {
     this.OrderslistService.setorderTotalPayments(this.orderTotalPayments);
     this.OrderslistService.setorderRemissionTotal(this.orderRemissionTotal);
     this.OrderslistService.setorderFeesTotal(this.orderFeesTotal);
-    this.OrderslistService.setorderCancelReason(this.orderCancelReason);
-    this.OrderslistService.setorderCancelDate(this.orderCancelDate);
     this.viewStatus = 'payment-view';
   }
 
@@ -430,9 +428,6 @@ export class ServiceRequestComponent implements OnInit {
     this.OrderslistService.setorderTotalPayments(null);
     this.OrderslistService.setorderRemissionTotal(null);
     this.OrderslistService.setorderFeesTotal(null);
-    this.OrderslistService.setorderCancelReason(null);
-    this.OrderslistService.setorderCancelDate(null);
-
   }
 
   selectPymentOption(paymentType: string) {

@@ -91,8 +91,6 @@ export class AddRemissionComponent implements OnInit {
   @Input('orderFeesTotal') orderFeesTotal: number;
   @Input('orderTotalPayments') orderTotalPayments: number;
   @Input('orderRemissionTotal') orderRemissionTotal: number;
-  @Input() orderCancelReason: string = '';
-  @Input() orderCancelDate: Date | null = null;
   @Output() cancelRemission: EventEmitter<void> = new EventEmitter();
   @Output() confirmRemissionEvent: EventEmitter<void> = new EventEmitter();
   @Output() remissionAdded: EventEmitter<void> = new EventEmitter();
@@ -291,11 +289,6 @@ export class AddRemissionComponent implements OnInit {
         },
         (error: any) => this.errorMessage = error
       );
-    }
-
-    if (this.paymentLibComponent.isFromServiceRequestPage) {
-      this.OrderslistService.getorderCancelReasons().subscribe((data) => this.orderCancelReason = data);
-      this.OrderslistService.getorderCancelDates().subscribe((data) => this.orderCancelDate = data);
     }
 
   }
@@ -1090,9 +1083,6 @@ export class AddRemissionComponent implements OnInit {
       this.OrderslistService.setorderTotalPayments(this.orderTotalPayments);
       this.OrderslistService.setorderRemissionTotal(this.orderRemissionTotal);
       this.OrderslistService.setorderFeesTotal(this.orderFeesTotal);
-      this.OrderslistService.setorderCancelReason(this.orderCancelReason);
-      this.OrderslistService.setorderCancelDate(this.orderCancelDate);
-
       this.viewStatus = 'payment-view';
       this.sendOrderDetail = this.orderDetail;
       this.sendOrderRef = this.orderRef;
@@ -1215,9 +1205,6 @@ export class AddRemissionComponent implements OnInit {
     this.OrderslistService.setorderTotalPayments(null);
     this.OrderslistService.setorderRemissionTotal(null);
     this.OrderslistService.setorderFeesTotal(null);
-    this.OrderslistService.setorderCancelReason(null);
-    this.OrderslistService.setorderCancelDate(null);
-
   }
 
   changeRefundAmount() {

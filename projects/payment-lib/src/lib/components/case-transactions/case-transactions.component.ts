@@ -506,13 +506,11 @@ export class CaseTransactionsComponent implements OnInit {
           // new feature Apportionment toggle changes
           if (!this.isTurnOff) {
             if (fee.date_created) {
-              if(paymentGroup.service_request_status === 'Cancelled'){
-                this.clAmountDue = 0;
-                } else {
-                    let a = fee.amount_due === undefined;
-                    let b = fee.amount_due <= 0;
-                    this.clAmountDue = a ? this.addCurrency(this.clAmountDue, fee.net_amount) : b ? this.clAmountDue : this.addCurrency(this.clAmountDue, fee.amount_due);
-                  }
+              let a = fee.amount_due === undefined;
+              let b = fee.amount_due <= 0;
+              this.clAmountDue = a ? this.addCurrency(this.clAmountDue, fee.net_amount) : b ? this.clAmountDue : this.addCurrency(this.clAmountDue, fee.amount_due);
+              if(paymentGroup.service_request_status =='Cancelled'){
+                this.clAmountDue = 0;}
             }
             fee['payment_group_reference'] = paymentGroup['payment_group_reference'];
             this.fees.push(fee);

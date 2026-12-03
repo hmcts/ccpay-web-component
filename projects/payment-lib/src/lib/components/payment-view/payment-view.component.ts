@@ -57,8 +57,6 @@ export class PaymentViewComponent implements OnInit {
   @Input() orderFeesTotal: number;
   @Input() orderRemissionTotal: number;
   @Input() orderDetail: any[];
-  @Input() orderCancelReason: string = '';
-  @Input() orderCancelDate: Date | null = null;
   fees: any;
   isFullyRefund: boolean;
   @Input("isServiceRequest") isServiceRequest: string;
@@ -114,12 +112,6 @@ export class PaymentViewComponent implements OnInit {
     this.isTurnOff = this.paymentLibComponent.ISTURNOFF;
     this.serviceReference = this.paymentLibComponent.paymentGroupReference;
     this.viewStatus = 'paymentview';
-    this.isFromServiceRequestPage = this.paymentLibComponent.isFromServiceRequestPage;
-    if (this.isFromServiceRequestPage) {
-      this.OrderslistService.getorderCancelReasons().subscribe((data) => this.orderCancelReason = data);
-      this.OrderslistService.getorderCancelDates().subscribe((data) => this.orderCancelDate = data);
-    }
-
     this.paymentViewService.getApportionPaymentDetails(this.paymentLibComponent.paymentReference).subscribe(
       paymentGroup => {
         let fees = [];
@@ -210,8 +202,6 @@ export class PaymentViewComponent implements OnInit {
       this.OrderslistService.getorderRemissionTotals().subscribe((data) => this.orderRemissionTotal = data);
       this.OrderslistService.getorderFeesTotals().subscribe((data) => this.orderFeesTotal = data);
       this.OrderslistService.getoorderTotalPaymentss().subscribe((data) => this.orderTotalPayments = data);
-      this.OrderslistService.getorderCancelReasons().subscribe((data) => this.orderCancelReason = data);
-      this.OrderslistService.getorderCancelDates().subscribe((data) => this.orderCancelDate = data);
       this.viewStatus = 'order-full-view';
     }
 
@@ -465,9 +455,6 @@ export class PaymentViewComponent implements OnInit {
     this.OrderslistService.setorderTotalPayments(null);
     this.OrderslistService.setorderRemissionTotal(null);
     this.OrderslistService.setorderFeesTotal(null);
-    this.OrderslistService.setorderCancelReason(null);
-    this.OrderslistService.setorderCancelDate(null);
-
   }
 
   goToPaymentFailuePage(payment: any) {
