@@ -28,6 +28,7 @@ export class UnprocessedPaymentsComponent implements OnInit {
   @Input('DCN_NUMBER') DCN_NUMBER: string;
   @Input('ISBSENABLE') ISBSENABLE: boolean;
   @Input('CASETYPE') CASETYPE: string;
+  @Input('HAS_ACTIVE_SERVICE_REQUEST') HAS_ACTIVE_SERVICE_REQUEST: boolean = false;
 
   @Output() selectedUnprocessedFeeEvent: EventEmitter<string> = new EventEmitter();
   @Output() getUnprocessedFeeCount: EventEmitter<string> = new EventEmitter();
@@ -200,9 +201,23 @@ export class UnprocessedPaymentsComponent implements OnInit {
           this.isAllocatedToNewFeebtnEnabled = true;
         }
       }
+
+      this.applyCancelledServiceRequestButtonState();
     }, 4000);
   }
 
+  private applyCancelledServiceRequestButtonState(): void {
+    if (!this.isUnprocessedRecordSelected || this.isExceptionCase) {
+      return;
+    }
+    if (this.HAS_ACTIVE_SERVICE_REQUEST) {
+      this.isAllocateToExistingFeebtnEnabled = true;
+      this.isAllocatedToNewFeebtnEnabled = false;
+    } else {
+      this.isAllocateToExistingFeebtnEnabled = false;
+      this.isAllocatedToNewFeebtnEnabled = true;
+    }
+  }
   unprocessedPaymentUnSelectEvent(event: any) {
     event.preventDefault();
     this.recordId = null;
