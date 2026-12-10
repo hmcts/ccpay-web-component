@@ -4,7 +4,6 @@ import {PaymentViewService} from '../../services/payment-view/payment-view.servi
 import {BulkScaningPaymentService} from '../../services/bulk-scaning-payment/bulk-scaning-payment.service';
 import {IRemission} from '../../interfaces/IRemission';
 import {IFee} from '../../interfaces/IFee';
-import {PaymentToPayhubRequest} from '../../interfaces/PaymentToPayhubRequest';
 import {TelephonyToPayhubRequest} from '../../interfaces/TelephonyToPayhubRequest';
 import {SafeHtml} from '@angular/platform-browser';
 import {Router} from '@angular/router';
@@ -253,21 +252,36 @@ export class FeeSummaryComponent implements OnInit {
   }
   takePayment() {
     this.isConfirmationBtnDisabled = true;
-    const requestBody = new PaymentToPayhubRequest(this.ccdCaseNumber, this.outStandingAmount, this.caseType, this.getKervValue()),
-      telephonyReqBody = new TelephonyToPayhubRequest(this.ccdCaseNumber, this.outStandingAmount, this.caseType, this.getKervValue());
+    this.errorMessage = null;
 
-    this.paymentViewService.postTelephonyPaymentToPayHub(telephonyReqBody, this.paymentGroupRef).subscribe(
-      response => {
-        this.isBackButtonEnable = false;
-        window.location.href = '/makePaymentByTelephoneyProvider';
+    this.paymentViewService.getPaymentGroupDetails(this.paymentGroupRef).subscribe(
+      paymentGroup => {
+        this.outStandingAmount = this.bulkScaningPaymentService.calculateOutStandingAmount(paymentGroup);
+
+        if (this.outStandingAmount <= 0) {
+          this.errorMessage = 'A payment has already been taken.';
+          return;
+        }
+
+        const telephonyReqBody = new TelephonyToPayhubRequest(this.ccdCaseNumber, this.outStandingAmount, this.caseType, this.getKervValue());
+
+        this.paymentViewService.postTelephonyPaymentToPayHub(telephonyReqBody, this.paymentGroupRef).subscribe(
+          response => {
+            this.isBackButtonEnable = false;
+            window.location.href = '/makePaymentByTelephoneyProvider';
+          },
+          (error: any) => {
+            this.errorMessage = error;
+            this.isConfirmationBtnDisabled = false;
+            this.router.navigateByUrl('/pci-pal-failure');
+          }
+        );
       },
       (error: any) => {
         this.errorMessage = error;
         this.isConfirmationBtnDisabled = false;
-        this.router.navigateByUrl('/pci-pal-failure');
       }
     );
-
   }
 
   goToAllocatePage(outStandingAmount: number, isFeeAmountZero: Boolean) {

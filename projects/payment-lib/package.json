@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccpay-web-component",
-  "version": "6.5.28",
+  "version": "6.5.29-beta01",
   "publishConfig": {
     "access": "public"
   },
