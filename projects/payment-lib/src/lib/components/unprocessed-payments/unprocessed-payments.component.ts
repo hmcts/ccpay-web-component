@@ -210,7 +210,8 @@ export class UnprocessedPaymentsComponent implements OnInit {
     if (!this.isUnprocessedRecordSelected || this.isExceptionCase) {
       return;
     }
-    if (this.HAS_ACTIVE_SERVICE_REQUEST) {
+
+    if (this.HAS_ACTIVE_SERVICE_REQUEST === true) {
       this.isAllocateToExistingFeebtnEnabled = true;
       this.isAllocatedToNewFeebtnEnabled = false;
     } else {
