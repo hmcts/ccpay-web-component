@@ -39,7 +39,7 @@ describe('UnprocessedPaymentsComponent', () => {
     });
     TestBed.configureTestingModule({
       imports: [
-        FormsModule, 
+        FormsModule,
         HttpClientTestingModule,
         UnprocessedPaymentsComponent
       ],
@@ -53,8 +53,8 @@ describe('UnprocessedPaymentsComponent', () => {
             removeUnwantedString: (method: any, string: any) => ({})
           }
         },
-        { 
-          provide: 'PAYMENT_LIB', 
+        {
+          provide: 'PAYMENT_LIB',
           useValue: {
             CCD_CASE_NUMBER: 'test-case-number',
             SELECTED_OPTION: { toLocaleLowerCase: () => 'test' },
@@ -70,22 +70,22 @@ describe('UnprocessedPaymentsComponent', () => {
             paymentGroupReference: 'test-ref'
           }
         },
-        { 
-          provide: Router, 
-          useValue: { 
-            navigateByUrl: (arg: any) => Promise.resolve(true) 
+        {
+          provide: Router,
+          useValue: {
+            navigateByUrl: (arg: any) => Promise.resolve(true)
           }
         },
-        { 
-          provide: PaymentViewService, 
+        {
+          provide: PaymentViewService,
           useValue: {
             getBSfeature: () => ({ subscribe: (f: any) => f({}) }),
             getPaymentGroups: () => ({ subscribe: (f: any) => f([]) }),
             getPaymentGroupDetails: () => ({ subscribe: (f: any) => f({}) })
           }
         },
-        { 
-          provide: OrderslistService, 
+        {
+          provide: OrderslistService,
           useValue: {
             getFeeExists: () => ({ subscribe: (f: any) => f({}) })
           }
@@ -149,6 +149,44 @@ describe('UnprocessedPaymentsComponent', () => {
     });
   });
 
+  describe('applyCancelledServiceRequestButtonState', () => {
+    it('enables existing allocation and disables new allocation when an eligible non-cancelled request exists', () => {
+      component.isUnprocessedRecordSelected = true;
+      component.isExceptionCase = false;
+      component.HAS_ACTIVE_SERVICE_REQUEST = true;
+      (component as any).applyCancelledServiceRequestButtonState();
+      expect(component.isAllocateToExistingFeebtnEnabled).toBe(true);
+      expect(component.isAllocatedToNewFeebtnEnabled).toBe(false);
+    });
+    it('disables existing allocation and enables new allocation when no eligible non-cancelled request exists', () => {
+      component.isUnprocessedRecordSelected = true;
+      component.isExceptionCase = false;
+      component.HAS_ACTIVE_SERVICE_REQUEST = false;
+      (component as any).applyCancelledServiceRequestButtonState();
+      expect(component.isAllocateToExistingFeebtnEnabled).toBe(false);
+      expect(component.isAllocatedToNewFeebtnEnabled).toBe(true);
+    });
+    it('does not change allocation buttons for an exception case', () => {
+      component.isUnprocessedRecordSelected = true;
+      component.isExceptionCase = true;
+      component.HAS_ACTIVE_SERVICE_REQUEST = true;
+      component.isAllocateToExistingFeebtnEnabled = false;
+      component.isAllocatedToNewFeebtnEnabled = false;
+      (component as any).applyCancelledServiceRequestButtonState();
+      expect(component.isAllocateToExistingFeebtnEnabled).toBe(false);
+      expect(component.isAllocatedToNewFeebtnEnabled).toBe(false);
+    });
+    it('does not change allocation buttons when no unprocessed record is selected', () => {
+      component.isUnprocessedRecordSelected = false;
+      component.isExceptionCase = false;
+      component.HAS_ACTIVE_SERVICE_REQUEST = true;
+      component.isAllocateToExistingFeebtnEnabled = false;
+      component.isAllocatedToNewFeebtnEnabled = false;
+      (component as any).applyCancelledServiceRequestButtonState();
+      expect(component.isAllocateToExistingFeebtnEnabled).toBe(false);
+      expect(component.isAllocatedToNewFeebtnEnabled).toBe(false);
+    });
+  });
   // describe('getUnassignedPaymentlist', () => {
   //   it('makes expected calls', () => {
   //     const bulkScaningPaymentServiceStub: BulkScaningPaymentService = fixture.debugElement.injector.get(
