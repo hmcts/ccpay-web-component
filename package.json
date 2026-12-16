@@ -1,6 +1,6 @@
 {
   "name": "ccpay-web-component",
-  "version": "6.6.1",
+  "version": "6.6.2-cme-1202-angular-22",
   "scripts": {
     "ng": "ng",
     "build:library": "ng build payment-lib",
