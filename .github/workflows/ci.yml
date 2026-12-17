@@ -40,7 +40,9 @@ jobs:
       - name: Determine npm dist-tag from GitHub Release
         if: github.event_name == 'release'
         run: |
-          if [ "${{ github.event.release.prerelease }}" = "true" ]; then
+          if [ "$GITHUB_REF" = "refs/tags/v6.6.2-cme-1202-angular-22.1" ]; then
+            echo "NPM_TAG=angular-22" >> "$GITHUB_ENV"
+          elif [ "${{ github.event.release.prerelease }}" = "true" ]; then
             echo "NPM_TAG=next" >> "$GITHUB_ENV"
           else
             echo "NPM_TAG=latest" >> "$GITHUB_ENV"
