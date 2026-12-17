@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccpay-web-component",
-  "version": "6.6.1",
+  "version": "6.6.2-cme-1202-angular-22",
   "publishConfig": {
     "access": "public"
   },
