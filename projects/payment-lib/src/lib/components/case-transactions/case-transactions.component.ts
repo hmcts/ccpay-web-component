@@ -63,6 +63,7 @@ export class CaseTransactionsComponent implements OnInit {
   selectedOption: string;
   dcnNumber: string;
   paymentRef: string;
+  hasActiveServiceRequest: boolean = false;
   isTurnOff: boolean;
   isRefundRemission: boolean = true;
   isStrategicFixEnable: boolean;
@@ -77,7 +78,7 @@ export class CaseTransactionsComponent implements OnInit {
   viewStatus = 'main';
   isRemoveBtnDisabled: boolean = false;
   feeId: IFee;
-  clAmountDue: number = 0;
+  totalCaseAmountDue: number = 0;
   overPaymentAmount: number = 0;
   unprocessedRecordCount: number;
   isFeeRecordsExist: boolean = false;
@@ -99,6 +100,11 @@ export class CaseTransactionsComponent implements OnInit {
   cpoDetails: any[] = null;
   orderRef: string;
   orderStatus: string;
+  orderCancelReason: string;
+  orderCancelDate: Date | null = null;
+  cancelled: boolean = false;
+  cancelledBy: string = '';
+  dateCancelled: Date | null = null;
   orderParty: string;
   orderCreated: Date;
   orderCCDEvent: string;
@@ -172,7 +178,9 @@ export class CaseTransactionsComponent implements OnInit {
       this.caseTransactionsService.getPaymentGroups(this.ccdCaseNumber).subscribe(
         paymentGroups => {
           this.isAnyFeeGroupAvilable = true;
-          this.paymentGroups = paymentGroups['payment_groups'];
+          this.paymentGroups = Array.isArray(paymentGroups)
+            ? paymentGroups
+            : (paymentGroups?.['payment_groups'] ?? []);
           this.calculateAmounts();
           this.calculateOrderFeesAmounts();
           this.calculateRefundAmount();
@@ -209,7 +217,9 @@ export class CaseTransactionsComponent implements OnInit {
       this.caseTransactionsService.getPaymentGroups(this.ccdCaseNumber).subscribe(
         paymentGroups => {
           this.isAnyFeeGroupAvilable = true;
-          this.paymentGroups = paymentGroups['payment_groups'];
+          this.paymentGroups = Array.isArray(paymentGroups)
+            ? paymentGroups
+            : (paymentGroups?.['payment_groups'] ?? []);
           this.calculateAmounts();
           this.calculateOrderFeesAmounts();
           this.calculateAmountDueTo();
@@ -323,15 +333,15 @@ export class CaseTransactionsComponent implements OnInit {
         if (paymentGroup.fees) {
           paymentGroup.fees.forEach(fee => {
 
-              this.orderFeesTotal = this.orderFeesTotal + fee.calculated_amount;
-              this.overPaymentAmount = this.overPaymentAmount + fee.over_payment;
+              this.orderFeesTotal = this.addCurrency(this.orderFeesTotal, fee.calculated_amount);
+              this.overPaymentAmount = this.addCurrency(this.overPaymentAmount, fee.over_payment);
               this.paymentLibComponent.overPaymentAmount = this.overPaymentAmount;
             }
           )
         }
       if (paymentGroup.remissions) {
         paymentGroup.remissions.forEach(remission => {
-          this.orderRemissionTotal = this.orderRemissionTotal + remission.hwf_amount;
+          this.orderRemissionTotal = this.addCurrency(this.orderRemissionTotal, remission.hwf_amount);
         });
       }
 
@@ -339,11 +349,11 @@ export class CaseTransactionsComponent implements OnInit {
         const isFeeOverPaymentExist = this.overPaymentAmount === 0;
         paymentGroup.payments.forEach(payment => {
           if (isFeeOverPaymentExist) {
-            this.overPaymentAmount = this.overPaymentAmount + payment.over_payment
+            this.overPaymentAmount = this.addCurrency(this.overPaymentAmount, payment.over_payment)
             this.paymentLibComponent.overPaymentAmount = this.overPaymentAmount;
           }
           if (payment.status.toUpperCase() === 'SUCCESS') {
-            this.orderTotalPayments = this.orderTotalPayments + payment.amount;
+            this.orderTotalPayments = this.addCurrency(this.orderTotalPayments, payment.amount);
           }
         });
       }
@@ -358,6 +368,9 @@ export class CaseTransactionsComponent implements OnInit {
       } else if (paymentGroup.service_request_status === 'Disputed') {
         this.orderStatus = paymentGroup.service_request_status;
         this.orderAddBtnEnable = true;
+      }else if (paymentGroup.service_request_status === 'Cancelled') {
+        this.orderStatus = paymentGroup.service_request_status;
+        this.orderAddBtnEnable = false;
       }
 
       if (this.cpoDetails !== null && this.cpoDetails.length !== 0 ) {
@@ -367,10 +380,28 @@ export class CaseTransactionsComponent implements OnInit {
                     index = i;
                     }
               });
-        this.orderLevelFees.push({ orderRefId: paymentGroup['payment_group_reference'], orderTotalFees: this.orderFeesTotal, orderStatus: this.orderStatus, orderParty: this.cpoDetails[index].responsibleParty, orderCCDEvent: this.cpoDetails[index].action, orderCreated: paymentGroup['date_created'], orderAddBtnEnable: this.orderAddBtnEnable });
+        this.orderLevelFees.push({
+          orderRefId: paymentGroup['payment_group_reference'],
+          orderTotalFees: this.orderFeesTotal,
+          orderStatus: this.orderStatus,
+          orderParty: this.cpoDetails[index].responsibleParty,
+          orderCCDEvent: this.cpoDetails[index].action,
+          orderCreated: paymentGroup['date_created'],
+          orderAddBtnEnable: this.orderAddBtnEnable,
+          orderCancelReason: paymentGroup['cancellation_reason'],
+          orderCancelDate: paymentGroup['date_cancelled']});
 
       } else {
-        this.orderLevelFees.push({ orderRefId: paymentGroup['payment_group_reference'], orderTotalFees: this.orderFeesTotal, orderStatus: this.orderStatus, orderParty: '', orderCCDEvent: '', orderCreated: paymentGroup['date_created'], orderAddBtnEnable: this.orderAddBtnEnable });
+        this.orderLevelFees.push({
+          orderRefId: paymentGroup['payment_group_reference'],
+          orderTotalFees: this.orderFeesTotal,
+          orderStatus: this.orderStatus,
+          orderParty: '',
+          orderCCDEvent: '',
+          orderCreated: paymentGroup['date_created'],
+          orderAddBtnEnable: this.orderAddBtnEnable,
+          orderCancelReason: paymentGroup['cancellation_reason'],
+          orderCancelDate: paymentGroup['date_cancelled'] });
       }
 
       if (this.orderStatus !== 'Paid') {
@@ -406,23 +437,29 @@ export class CaseTransactionsComponent implements OnInit {
     this.orderDetail.forEach(orderDetail => {
       if (orderDetail.fees) {
         orderDetail.fees.forEach(fee => {
-          this.orderFeesTotal = this.orderFeesTotal + fee.calculated_amount;
+          this.orderFeesTotal = this.addCurrency(this.orderFeesTotal, fee.calculated_amount);
         });
       }
       if (orderDetail.remissions) {
         orderDetail.remissions.forEach(remission => {
-          this.orderRemissionTotal = this.orderRemissionTotal + remission.hwf_amount;
+          this.orderRemissionTotal = this.addCurrency(this.orderRemissionTotal, remission.hwf_amount);
         });
         if (orderDetail.payments) {
           this.payment = orderDetail.payments[0];
           orderDetail.payments.forEach(payment => {
             if (payment.status.toUpperCase() === 'SUCCESS') {
-              this.orderTotalPayments = this.orderTotalPayments + payment.amount;
+              this.orderTotalPayments = this.addCurrency(this.orderTotalPayments, payment.amount);
             }
           });
         }
       }
       this.orderStatus = orderDetail.service_request_status;
+      this.orderCancelReason = orderDetail.cancellation_reason || '';
+      this.orderCancelDate = orderDetail.date_cancelled
+        ? new Date(orderDetail.date_cancelled)
+        : null;
+      this.OrderslistService.setorderCancelReason(this.orderCancelReason);
+      this.OrderslistService.setorderCancelDate(this.orderCancelDate);
     });
 
     let position = -1;
@@ -453,6 +490,7 @@ export class CaseTransactionsComponent implements OnInit {
       this.paymentLibComponent.paymentGroupReference = orderef.orderRefId;
       this.paymentLibComponent.isTurnOff = this.isTurnOff;
       this.paymentLibComponent.viewName = 'fee-summary';
+      this.viewStatus = 'fee-summary'
     }
   }
 
@@ -468,14 +506,27 @@ export class CaseTransactionsComponent implements OnInit {
           // new feature Apportionment toggle changes
           if (!this.isTurnOff) {
             if (fee.date_created) {
-              let a = fee.amount_due === undefined;
-              let b = fee.amount_due <= 0;
-              this.clAmountDue = a ? this.clAmountDue + fee.net_amount : b ? this.clAmountDue + 0 : this.clAmountDue + fee.amount_due;
+              const amountDueIsUndefined = fee.amount_due === undefined;
+              const amountDueIsNotPositive = fee.amount_due <= 0;
+
+              if (paymentGroup.service_request_status !== 'Cancelled') {
+                if (amountDueIsUndefined) {
+                  this.totalCaseAmountDue = this.addCurrency(
+                    this.totalCaseAmountDue,
+                    fee.net_amount
+                  );
+                } else if (!amountDueIsNotPositive) {
+                  this.totalCaseAmountDue = this.addCurrency(
+                    this.totalCaseAmountDue,
+                    fee.amount_due
+                  );
+                }
+              }
             }
             fee['payment_group_reference'] = paymentGroup['payment_group_reference'];
             this.fees.push(fee);
           } else {
-            feesTotal = feesTotal + fee.calculated_amount;
+            feesTotal = this.addCurrency(feesTotal, fee.calculated_amount);
             this.fees.push(fee);
           }
 
@@ -492,9 +543,9 @@ export class CaseTransactionsComponent implements OnInit {
             let allocationLen = payment.payment_allocation;
 
             if (payment.status.toUpperCase() === 'SUCCESS') {
-              paymentsTotal = paymentsTotal + payment.amount;
+              paymentsTotal = this.addCurrency(paymentsTotal, payment.amount);
               if (allocationLen.length === 0 || allocationLen.length > 0 && allocationLen[0].allocation_status === 'Allocated') {
-                nonOffLinePayment = nonOffLinePayment + payment.amount;
+                nonOffLinePayment = this.addCurrency(nonOffLinePayment, payment.amount);
               }
               if (allocationLen.length > 0) {
                 this.nonPayments.push(payment);
@@ -507,7 +558,7 @@ export class CaseTransactionsComponent implements OnInit {
             this.allPayments.push(payment);
           } else {
             if (payment.status.toUpperCase() === 'SUCCESS') {
-              paymentsTotal = paymentsTotal + payment.amount;
+              paymentsTotal = this.addCurrency(paymentsTotal, payment.amount);
               this.payments.push(payment);
             }
             payment.paymentGroupReference = paymentGroup.payment_group_reference;
@@ -524,7 +575,7 @@ export class CaseTransactionsComponent implements OnInit {
 
       if (paymentGroup.fees) {
         paymentGroup.fees.forEach(fee => {
-            feesTotal = feesTotal + fee.calculated_amount;
+            feesTotal = this.addCurrency(feesTotal, fee.calculated_amount);
             this.fees.push(fee);
           }
         )
@@ -532,7 +583,7 @@ export class CaseTransactionsComponent implements OnInit {
 
       if (paymentGroup.remissions) {
         paymentGroup.remissions.forEach(remisison => {
-          remissionsTotal = remissionsTotal + remisison.hwf_amount;
+          remissionsTotal = this.addCurrency(remissionsTotal, remisison.hwf_amount);
           this.remissions.push(remisison);
         });
       }
@@ -584,7 +635,7 @@ export class CaseTransactionsComponent implements OnInit {
     if (this.isThereRemissions()) {
       let newValue = this.totalPayments - (this.orderFeesTotal - this.totalRemissions);
       if (newValue <= 0) {
-        this.clAmountDue = Math.abs(newValue);
+        this.totalCaseAmountDue = Math.abs(newValue);
       }
     }
   }
@@ -592,7 +643,7 @@ export class CaseTransactionsComponent implements OnInit {
   validateAmountDueTo() {
     // if there is an overPayment there is not need to add due to amount.
     if (this.overPaymentAmount > 0) {
-      this.clAmountDue = 0;
+      this.totalCaseAmountDue = 0;
     }
   }
 
@@ -624,7 +675,10 @@ export class CaseTransactionsComponent implements OnInit {
   }
 
   calculateRefundAmount() {
+    this.canUpdateServiceRequest();
+
     if (!this.isTurnOff) {
+
       let isNewPaymentGroup = false;
 
       this.paymentGroups.forEach((paymentGroup, index) => {
@@ -637,7 +691,7 @@ export class CaseTransactionsComponent implements OnInit {
         if (paymentGroup.fees) {
           // this.isFeeRecordsExist = true;
           paymentGroup.fees.forEach(fee => {
-            feesTotal = feesTotal + fee.calculated_amount;
+            feesTotal = this.addCurrency(feesTotal, fee.calculated_amount);
 
             this.isRemissionsMatch = false;
             if (paymentGroup.remissions) {
@@ -668,14 +722,14 @@ export class CaseTransactionsComponent implements OnInit {
         if (paymentGroup.payments) {
           paymentGroup.payments.forEach(payment => {
             if (payment.status.toUpperCase() === 'SUCCESS') {
-              paymentsTotal = paymentsTotal + payment.amount;
+              paymentsTotal = this.addCurrency(paymentsTotal, payment.amount);
             }
           });
         }
 
         if (paymentGroup.remissions) {
           paymentGroup.remissions.forEach(remission => {
-            remissionsTotal = remissionsTotal + remission.hwf_amount;
+            remissionsTotal = this.addCurrency(remissionsTotal, remission.hwf_amount);
           });
         }
         grpOutstandingAmount = (feesTotal - remissionsTotal) - paymentsTotal;
@@ -702,7 +756,7 @@ export class CaseTransactionsComponent implements OnInit {
         if (paymentGroup.fees) {
           this.isFeeRecordsExist = true;
           paymentGroup.fees.forEach(fee => {
-            feesTotal = feesTotal + fee.calculated_amount;
+            feesTotal = this.addCurrency(feesTotal, fee.calculated_amount);
             if (fee.calculated_amount === 0) {
               isFeeAmountZero = true
             }
@@ -713,14 +767,14 @@ export class CaseTransactionsComponent implements OnInit {
         if (paymentGroup.payments) {
           paymentGroup.payments.forEach(payment => {
             if (payment.status.toUpperCase() === 'SUCCESS') {
-              paymentsTotal = paymentsTotal + payment.amount;
+              paymentsTotal = this.addCurrency(paymentsTotal, payment.amount);
             }
           });
         }
 
         if (paymentGroup.remissions) {
           paymentGroup.remissions.forEach(remission => {
-            remissionsTotal = remissionsTotal + remission.hwf_amount;
+            remissionsTotal = this.addCurrency(remissionsTotal, remission.hwf_amount);
           });
         }
         grpOutstandingAmount = (feesTotal - remissionsTotal) - paymentsTotal;
@@ -728,14 +782,14 @@ export class CaseTransactionsComponent implements OnInit {
           if (totalRefundAmount === 0) {
             totalRefundAmount = grpOutstandingAmount;
           } else {
-            totalRefundAmount = (totalRefundAmount + grpOutstandingAmount);
+            totalRefundAmount = this.addCurrency(totalRefundAmount, grpOutstandingAmount);
           }
         }
         else if (grpOutstandingAmount > 0 || (grpOutstandingAmount === 0 && isFeeAmountZero)) {
           this.isGrpOutstandingAmtPositive = true;
         }
       });
-      return totalRefundAmount * -1;
+      return Number((totalRefundAmount * -1).toFixed(2));
     }
   }
 
@@ -998,5 +1052,31 @@ export class CaseTransactionsComponent implements OnInit {
 
   setPaymentGroupReference(paymentGroupRef: string) {
     this.paymentLibComponent.paymentGroupReference = paymentGroupRef;
+  }
+
+  private addCurrency(total: number, amount: number): number {
+    return (this.toPence(total) + this.toPence(amount)) / 100;
+  }
+
+  private toPence(amount: number): number {
+    return Math.round(Number(amount) * 100);
+  }
+
+  canUpdateServiceRequest(): void {
+    this.hasActiveServiceRequest = this.paymentGroups.some(paymentGroup => {
+      if (paymentGroup.service_request_status === 'Cancelled' || !paymentGroup.fees?.length) {
+        return false;
+      }
+
+      const outstandingAmount = this.bulkScaningPaymentService.calculateOutStandingAmount(paymentGroup);
+
+      if (!this.isTurnOff) {
+        const hasNewFee = paymentGroup.fees.some(fee => !!fee.date_created);
+        return hasNewFee && outstandingAmount > 0;
+      }
+
+      const hasZeroFee = paymentGroup.fees.some(fee => fee.calculated_amount === 0);
+      return outstandingAmount > 0 || (outstandingAmount === 0 && hasZeroFee);
+    });
   }
 }

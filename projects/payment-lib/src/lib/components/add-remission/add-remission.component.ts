@@ -92,6 +92,8 @@ export class AddRemissionComponent implements OnInit {
   @Input('orderTotalPayments') orderTotalPayments: number;
   @Input('orderRemissionTotal') orderRemissionTotal: number;
   @Output() cancelRemission: EventEmitter<void> = new EventEmitter();
+  @Output() confirmRemissionEvent: EventEmitter<void> = new EventEmitter();
+  @Output() remissionAdded: EventEmitter<void> = new EventEmitter();
   //@Output() refundListReason: EventEmitter<any> = new EventEmitter({reason:string, code:string});
   @Output() refundListReason = new EventEmitter<{ reason: string, code: string }>();
   @Output() refundListAmount: EventEmitter<string> = new EventEmitter();
@@ -423,7 +425,7 @@ export class AddRemissionComponent implements OnInit {
     }
   }
 
-  confirmRemission() {
+  confirmRemission(event: any) {
     this.isConfirmationBtnDisabled = true;
     const newNetAmount = this.remissionForm.controls.amount.value,
       remissionAmount = parseFloat((this.fee.net_amount - newNetAmount).toFixed(2)),
@@ -432,15 +434,7 @@ export class AddRemissionComponent implements OnInit {
     this.paymentViewService.postPaymentGroupWithRemissions(decodeURIComponent(this.paymentGroupRef).trim(), this.fee.id, requestBody).subscribe(
       response => {
         if (JSON.parse(response).success) {
-          let LDUrl = this.isTurnOff ? '&isTurnOff=Enable' : '&isTurnOff=Disable'
-          LDUrl += `&caseType=${this.caseType}`
-          if (this.paymentLibComponent.bspaymentdcn) {
-            this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-            this.router.onSameUrlNavigation = 'reload';
-            this.router.navigateByUrl(`/payment-history/${this.ccdCaseNumber}?view=fee-summary&selectedOption=${this.option}&paymentGroupRef=${this.paymentGroupRef}&dcn=${this.paymentLibComponent.bspaymentdcn}${LDUrl}`);
-          } else {
-            this.gotoCasetransationPage();
-          }
+          this.redirectAfterAddingRemission(event);
         }
       },
       (error: any) => {
@@ -448,6 +442,31 @@ export class AddRemissionComponent implements OnInit {
         this.isConfirmationBtnDisabled = false;
       }
     );
+  }
+
+  redirectAfterAddingRemission(event: any) {
+    const value = this.remissionForm.controls.amount.value;
+    //if the from is empty or 0 it means full remission.\
+    if (value === "" || value === null || Number(value) === 0) {
+      this.gotoCasetransationPage();
+    } else {
+      this.redirectToSummaryPage(event);
+    }
+  }
+
+  redirectToSummaryPage(event?: any) {
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault();
+    }
+    this.paymentLibComponent.paymentGroupReference = this.paymentGroupRef;
+    this.paymentLibComponent.isTurnOff = this.isTurnOff;
+    this.paymentLibComponent.viewName = 'fee-summary';
+    this.confirmRemissionEvent.emit();
+    this.remissionAdded.emit();
+  }
+
+  returnToFeeScreen() {
+    this.viewStatus = 'main';
   }
 
   resetRemissionForm(val, field) {
@@ -666,7 +685,7 @@ export class AddRemissionComponent implements OnInit {
       this.isFromRefundListPage = true;
     }
 
-    this.totalRefundAmount = this.remissionForm.value.feesList.reduce((a, c) => a + c.refund_amount * c.selected, 0);
+    this.totalRefundAmount = this.calculateTotalRefundAmount(this.remissionForm.value.feesList);
 
 
     this.errorMessage = '';
@@ -684,7 +703,7 @@ export class AddRemissionComponent implements OnInit {
         this.refundListReason.emit({ reason: this.displayRefundReason, code: this.refundReason });
       } else {
         if (this.isFromCheckAnsPage) {
-          this.totalRefundAmount = this.remissionForm.value.feesList.reduce((a, c) => a + c.refund_amount * c.selected, 0);
+          this.totalRefundAmount = this.calculateTotalRefundAmount(this.remissionForm.value.feesList);
           this.isFromCheckAnsPage = false;
           this.viewStatus = 'checkissuerefundpage';
           this.viewCompStatus = '';
@@ -698,7 +717,7 @@ export class AddRemissionComponent implements OnInit {
     } else {
       this.displayRefundReason = this.selectedRefundReason;
       if (this.isFromCheckAnsPage) {
-        this.totalRefundAmount = this.remissionForm.value.feesList.reduce((a, c) => a + c.refund_amount * c.selected, 0);
+        this.totalRefundAmount = this.calculateTotalRefundAmount(this.remissionForm.value.feesList);
         this.isFromCheckAnsPage = false;
         this.viewStatus = 'checkissuerefundpage';
         this.viewCompStatus = '';
@@ -813,7 +832,7 @@ export class AddRemissionComponent implements OnInit {
       if (this.errorMsg.length === 0) {
         if (this.isFromCheckAnsPage) {
           this.isFromCheckAnsPage = false;
-          this.totalRefundAmount = this.remissionForm.value.feesList.reduce((a, c) => a + c.refund_amount * c.selected, 0);
+          this.totalRefundAmount = this.calculateTotalRefundAmount(this.remissionForm.value.feesList);
           this.fees = this.remissionForm.value.feesList.filter(value => value.selected === true);
           this.viewStatus = 'checkissuerefundpage'
           this.viewCompStatus = '';
@@ -821,7 +840,7 @@ export class AddRemissionComponent implements OnInit {
           return;
         } else if (this.isFromRefundStatusPage) {
           var remissionctrls = this.remissionForm.controls;
-          this.totalRefundAmount = this.remissionForm.value.feesList.reduce((a, c) => a + c.refund_amount * c.selected, 0);
+          this.totalRefundAmount = this.calculateTotalRefundAmount(this.remissionForm.value.feesList);
           this.refundListAmount.emit(this.totalRefundAmount.toString());
           this.fees = this.remissionForm.value.feesList.filter(value => value.selected === true);
           this.refundFees.emit(this.fees);
@@ -1293,5 +1312,12 @@ export class AddRemissionComponent implements OnInit {
 
   getRemissionValueForFullyRefund(){
     return 0;
+  }
+
+  // Summing GBP amounts as floats (e.g. 1789.64 + 387.00) can drift beyond 2dp
+  // (2176.6400000000003), so round the final total before returning it.
+  private calculateTotalRefundAmount(feesList: { refund_amount: number, selected: number }[]): number {
+    const totalRefundAmount = feesList.reduce((total, fee) => total + fee.refund_amount * fee.selected, 0);
+    return Number(totalRefundAmount.toFixed(2));
   }
 }
