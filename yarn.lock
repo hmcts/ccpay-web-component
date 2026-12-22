@@ -521,17 +521,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/cdk@npm:^20.2.14":
-  version: 20.2.14
-  resolution: "@angular/cdk@npm:20.2.14"
+"@angular/cdk@npm:^16.1.6":
+  version: 16.2.14
+  resolution: "@angular/cdk@npm:16.2.14"
   dependencies:
-    parse5: ^8.0.0
+    parse5: ^7.1.2
     tslib: ^2.3.0
   peerDependencies:
-    "@angular/common": ^20.0.0 || ^21.0.0
-    "@angular/core": ^20.0.0 || ^21.0.0
+    "@angular/common": ^16.0.0 || ^17.0.0
+    "@angular/core": ^16.0.0 || ^17.0.0
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 5c2f178fe019a97b8e878ff245eb41676f1a687910a93f698ecef041d8353dc6eaddaf29361dabbdc06a264f9c3256bf50786629e6ba5a024d0d65c3a58498e5
+  dependenciesMeta:
+    parse5:
+      optional: true
+  checksum: 1767db605c4f3cf1fc04fe2b72d34479f04730ec7357388bfc415ce6bf8a0a129042cba723d93c31bc642583063c22fa0664b0748db2599697a770e48dac62fd
   languageName: node
   linkType: hard
 
@@ -5684,7 +5687,7 @@ __metadata:
     "@angular-eslint/schematics": 20.3.0
     "@angular-eslint/template-parser": 20.3.0
     "@angular/animations": ^20.3.1
-    "@angular/cdk": ^20.2.14
+    "@angular/cdk": ^16.1.6
     "@angular/cli": ~20.3.3
     "@angular/common": ^20.3.1
     "@angular/compiler": ^20.3.1
@@ -10892,6 +10895,15 @@ __metadata:
   dependencies:
     parse5: ^8.0.0
   checksum: 050593edc8f0241f0971d824dd80fbfff3c2f8d4981420fa688ee47fca79e6b73d8c6bfb85fa059ac27718662e87dcaffa538189f4319422e7fdd2dff40bc9a4
+  languageName: node
+  linkType: hard
+
+"parse5@npm:^7.1.2":
+  version: 7.3.0
+  resolution: "parse5@npm:7.3.0"
+  dependencies:
+    entities: ^6.0.0
+  checksum: ffd040c4695d93f0bc370e3d6d75c1b352178514af41be7afa212475ea5cead1d6e377cd9d4cec6a5e2bcf497ca50daf9e0088eadaa37dbc271f60def08fdfcd
   languageName: node
   linkType: hard
 
